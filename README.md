@@ -10,4 +10,4 @@ https://yonghwa11701-hash.github.io/target-board/?sheet=SHEET_ID&form=FORM_LINK
 
 Add `&host=1` on the projector screen to get a "Hide on this screen" button on each tag.
 
-The sheet must be shared as "Anyone with the link: Viewer", so do not collect email addresses or other personal data in the form. Expected question titles: First name, Your target, Area, By when.
+The sheet must be shared as "Anyone with the link: Viewer", so do not collect email addresses or other personal data in the form. Expected question titles: First name, Your target, Area, By when, and optionally Group. Add `&group=NAME` to show only that group's targets (a filter, not privacy: anyone with the sheet link can read every row).

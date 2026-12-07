@@ -84,6 +84,8 @@ const q=new URLSearchParams(location.search);
 const sheet=(q.get("sheet")||"").replace(/[^A-Za-z0-9_-]/g,"");
 const form=q.get("form")||"";
 const host=q.get("host")==="1";
+const group=(q.get("group")||"").trim().slice(0,40);
+const norm=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
 const HKEY="tb-hidden-"+sheet;
 let hidden=new Set(),seen=new Set(),first=true,fails=0;
 try{hidden=new Set(JSON.parse(localStorage.getItem(HKEY)||"[]"))}catch(e){}
@@ -100,10 +102,10 @@ function toItems(rows){
   if(!rows.length)return[];
   const h=rows[0].map(x=>x.trim().toLowerCase());
   const col=(...keys)=>h.findIndex(x=>keys.some(k=>x.includes(k)));
-  const iT=col("timestamp"),iN=col("name"),iG=col("target","goal"),iA=col("area"),iB=col("when","by");
+  const iT=col("timestamp"),iN=col("name"),iG=col("target","goal"),iA=col("area"),iB=col("when","by"),iP=col("group","team","friends");
   return rows.slice(1).map(r=>({ts:(r[iT]||"").trim(),name:(r[iN]||"").trim(),target:(r[iG]||"").trim(),
-    area:AREAS.find(a=>a.toLowerCase()===(r[iA]||"").trim().toLowerCase())||"Other",by:(r[iB]||"").trim()}))
-    .filter(x=>x.name&&x.target).map(x=>({...x,key:x.ts+"|"+x.name+"|"+x.target}));
+    area:AREAS.find(a=>a.toLowerCase()===(r[iA]||"").trim().toLowerCase())||"Other",by:(r[iB]||"").trim(),grp:iP>=0?(r[iP]||"").trim():""}))
+    .filter(x=>x.name&&x.target&&(!group||norm(x.grp)===norm(group))).map(x=>({...x,key:x.ts+"|"+x.name+"|"+x.target}));
 }
 
 function render(items){
@@ -138,6 +140,7 @@ if(!sheet){
   $("main").innerHTML=`<div class="setup"><h2>Set up</h2><p>Open this page with your sheet and form in the address:</p>
   <p><code>?sheet=SHEET_ID&amp;form=FORM_LINK</code></p><p>Add <code>&amp;host=1</code> on the projector laptop to get "Hide on this screen" buttons.</p></div>`;
 }else{
+  if(group){document.querySelector("h1").textContent=`${group}: targets by Christmas`;document.querySelector(".sub").textContent="Only targets from this group show here.";document.title=group+" targets"}
   if(/^https:\/\//.test(form)&&window.QRCode){$("qrbox").hidden=false;new QRCode($("qrc"),{text:form,width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}
   poll();setInterval(poll,8000);
 }
